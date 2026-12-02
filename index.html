@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paulisteel · V4 CRM</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#06080f}
+.vx{
+  --bg:#06080f;--panel:#0d1120;--panel2:#111828;--line:#1e2a40;
+  --fg:#e8edf7;--muted:#7a8aaa;--accent:#2563eb;--accent2:#3b82f6;
+  --soft:#93c5fd;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;
+  background:radial-gradient(900px 400px at 10% -10%,rgba(37,99,235,.18),transparent 60%),
+             radial-gradient(600px 300px at 95% 5%,rgba(59,130,246,.10),transparent 55%),var(--bg);
+  color:var(--fg);font-family:Inter,system-ui,sans-serif;
+  padding:clamp(16px,3vw,40px);min-height:100vh
+}
+.wrap{max-width:1300px;margin:0 auto}
+/* HEADER */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand-eye{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent2);font-weight:600;margin:0 0 6px}
+.brand-title{margin:0;font-size:clamp(22px,3.6vw,38px);font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  color:#60a5fa;text-shadow:0 0 20px rgba(96,165,250,.5),0 0 2px rgba(147,197,253,.8);line-height:1.1}
+.brand-sub{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.brand-sub b{color:var(--soft);font-weight:600}
+.upd-badge{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;
+  font-size:12px;color:var(--muted);white-space:nowrap;margin-top:4px}
+.upd-badge b{color:var(--soft);font-weight:600}
+/* TABS */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.tab-btn{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);
+  padding:10px 18px;font:inherit;font-size:13px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;
+  cursor:pointer;margin-bottom:-1px}
+.tab-btn:hover{color:var(--fg)}
+.tab-btn.on{color:#fff;border-bottom-color:var(--accent2);text-shadow:0 0 8px rgba(59,130,246,.5)}
+.tab-pane{display:none}.tab-pane.on{display:block}
+/* KPIS */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2);
+  box-shadow:0 0 10px var(--accent2)}
+.kpi-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.kpi-val{font-size:clamp(20px,2.2vw,28px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi-sub{font-size:12px;color:var(--muted);margin:6px 0 0}
+.kpi-sub b{color:var(--soft);font-weight:600}
+.kpi.green::before{background:var(--green);box-shadow:0 0 10px var(--green)}
+.kpi.red::before{background:var(--red);box-shadow:0 0 10px var(--red)}
+.kpi.amber::before{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+/* PANELS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:768px){.grid2{grid-template-columns:1fr}}
+.panel{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;
+  padding:20px;margin-bottom:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-h{margin:0;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
+.panel-hint{margin:4px 0 0;font-size:12px;color:var(--muted)}
+/* SEG BUTTONS */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg);flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;
+  font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button:hover{color:var(--fg)}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 0 12px rgba(37,99,235,.4)}
+/* CHARTS */
+.chart-wrap{position:relative;width:100%;min-height:260px}
+.chart-wrap svg{display:block;overflow:visible}
+/* DONUT */
+.donut-row{display:flex;flex-direction:column;align-items:center;gap:12px}
+.donut-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%}
+.donut-legend li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.donut-legend li i{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.donut-legend li span{font-variant-numeric:tabular-nums;margin-left:auto;color:var(--fg);font-weight:600}
+/* TABLES */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:rgba(255,255,255,.025)}
+.num{text-align:right}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.b-green{background:rgba(34,197,94,.15);color:#4ade80}
+.b-red{background:rgba(239,68,68,.15);color:#f87171}
+.b-amber{background:rgba(245,158,11,.15);color:#fcd34d}
+.b-blue{background:rgba(59,130,246,.15);color:#93c5fd}
+.money{color:#4ade80;font-weight:600}
+/* TOOLTIP */
+.tip{position:fixed;pointer-events:none;background:#0a0f1e;border:1px solid #1e3a5f;border-radius:8px;
+  padding:10px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.6);opacity:0;transition:opacity .12s;
+  min-width:160px;z-index:100;max-width:220px}
+.tip b{display:block;margin-bottom:4px;color:var(--soft);font-size:13px}
+.tip span{display:flex;justify-content:space-between;gap:12px;color:var(--muted);margin-top:2px}
+.tip span i{color:var(--fg);font-style:normal;font-weight:600}
+</style>
+</head>
+<body>
+<div class="vx"><div class="wrap">
+
+<header class="hdr">
+  <div>
+    <p class="brand-eye">CRM · Funil V4</p>
+    <h1 class="brand-title">Paulisteel</h1>
+    <p class="brand-sub">Leads ativos · <b id="kpiYear"></b> · Atualização a cada 2 dias</p>
+  </div>
+  <div class="upd-badge">Última atualização<br><b id="updatedAt"></b></div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn on" data-tab="overview">Visão Geral</button>
+  <button class="tab-btn" data-tab="vendors">Vendedores</button>
+  <button class="tab-btn" data-tab="open">Orçamentos em Aberto</button>
+</div>
+
+<!-- VISÃO GERAL -->
+<div class="tab-pane on" id="tab-overview">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head">
+        <div><p class="panel-h">Evolução Mensal</p><p class="panel-hint" id="barHint">Leads criados por mês</p></div>
+        <div class="seg" id="metricSeg">
+          <button class="on" data-m="leads">Leads</button>
+          <button data-m="won">Ganhos</button>
+          <button data-m="lost">Perdidos</button>
+          <button data-m="revenue">Receita</button>
+        </div>
+      </div>
+      <div class="chart-wrap" id="barChart"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><p class="panel-h">Leads Ativos por Etapa</p><p class="panel-hint">Distribuição do funil agora</p></div></div>
+      <div class="donut-row">
+        <div class="chart-wrap" id="donutChart" style="min-height:220px"></div>
+        <ul class="donut-legend" id="donutLegend"></ul>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><p class="panel-h">Mês a Mês — <span id="monthYear"></span></p><p class="panel-hint">Leads, ganhos, perdidos e receita</p></div></div>
+    <div class="tbl-wrap"><table id="monthTable"></table></div>
+  </div>
+</div>
+
+<!-- VENDEDORES -->
+<div class="tab-pane" id="tab-vendors">
+  <div class="panel">
+    <div class="panel-head"><div><p class="panel-h">Ranking de Vendedores — <span id="rankYear"></span></p><p class="panel-hint">Ordenado por leads ganhos</p></div></div>
+    <div class="tbl-wrap"><table id="vendorTable"></table></div>
+  </div>
+</div>
+
+<!-- ORÇAMENTOS EM ABERTO -->
+<div class="tab-pane" id="tab-open">
+  <div class="panel">
+    <div class="panel-head"><div><p class="panel-h">Leads com Orçamento em Aberto</p><p class="panel-hint">Ordenados por valor · maiores oportunidades</p></div></div>
+    <div class="tbl-wrap"><table id="openTable"></table></div>
+  </div>
+</div>
+
+</div></div>
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = {"year":2026,"fetchedAt":"2026-12-02T15:21:39.350Z","kpis":{"totalLeads":1865,"totalWon":32,"totalLost":1007,"totalOpen":826,"totalRevenue":775345,"convRate":"1.7"},"months":[{"key":"2026-01","y":2026,"m":1,"leads":212,"won":2,"lost":154,"open":56,"revenue":20954},{"key":"2026-02","y":2026,"m":2,"leads":169,"won":7,"lost":114,"open":48,"revenue":634099},{"key":"2026-03","y":2026,"m":3,"leads":134,"won":8,"lost":49,"open":77,"revenue":1980},{"key":"2026-04","y":2026,"m":4,"leads":94,"won":1,"lost":38,"open":55,"revenue":4563},{"key":"2026-05","y":2026,"m":5,"leads":86,"won":3,"lost":32,"open":51,"revenue":14813},{"key":"2026-06","y":2026,"m":6,"leads":111,"won":1,"lost":63,"open":47,"revenue":13554},{"key":"2026-07","y":2026,"m":7,"leads":122,"won":2,"lost":95,"open":25,"revenue":22140},{"key":"2026-08","y":2026,"m":8,"leads":146,"won":1,"lost":99,"open":46,"revenue":0},{"key":"2026-09","y":2026,"m":9,"leads":209,"won":3,"lost":121,"open":85,"revenue":34242},{"key":"2026-10","y":2026,"m":10,"leads":277,"won":4,"lost":135,"open":138,"revenue":29000},{"key":"2026-11","y":2026,"m":11,"leads":291,"won":0,"lost":106,"open":185,"revenue":0},{"key":"2026-12","y":2026,"m":12,"leads":14,"won":0,"lost":1,"open":13,"revenue":0}],"stageCount":{"Qualificação":205,"Aguardando Pagamento":1,"Prosposta/Negociação":78,"Contato inicial":836},"vendors":[{"name":"Natalia Paulisteel","leads":322,"won":15,"lost":251,"open":56,"revenue":35980,"conv":"4.7"},{"name":"Wilson","leads":352,"won":8,"lost":114,"open":230,"revenue":44469,"conv":"2.3"},{"name":"PAULISTEEL COMERCIAL DE FERRO E ACO LTDA","leads":390,"won":4,"lost":180,"open":206,"revenue":40924,"conv":"1.0"},{"name":"Caique","leads":260,"won":2,"lost":12,"open":246,"revenue":607729,"conv":"0.8"},{"name":"David","leads":323,"won":2,"lost":314,"open":7,"revenue":46243,"conv":"0.6"},{"name":"Wilson Santos","leads":177,"won":1,"lost":136,"open":40,"revenue":0,"conv":"0.6"},{"name":"Cristiane","leads":13,"won":0,"lost":0,"open":13,"revenue":0,"conv":"0.0"},{"name":"Marcos","leads":3,"won":0,"lost":0,"open":3,"revenue":0,"conv":"0.0"},{"name":"William Frason - Paulisteel","leads":2,"won":0,"lost":0,"open":2,"revenue":0,"conv":"0.0"},{"name":"Thais","leads":22,"won":0,"lost":0,"open":22,"revenue":0,"conv":"0.0"},{"name":"Igor","leads":1,"won":0,"lost":0,"open":1,"revenue":0,"conv":"0.0"}],"openWithBudget":[{"id":19455976,"name":"Debora","price":1989327,"stageName":"Prosposta/Negociação","responsibleName":"PAULISTEEL COMERCIAL DE FERRO E ACO LTDA","createdAt":1763398715},{"id":28413594,"name":"Fabio Togo","price":128065,"stageName":"Qualificação","responsibleName":"Wilson","createdAt":1789138145},{"id":29743573,"name":"Elizeu","price":95000,"stageName":"Prosposta/Negociação","responsibleName":"Natalia Paulisteel","createdAt":1794324777},{"id":13800984,"name":"Lead #13800984","price":92539,"stageName":"Prosposta/Negociação","responsibleName":"William Frason - Paulisteel","createdAt":1755540078},{"id":20028649,"name":"Katia CONSORCIO GAIVOTA","price":28307,"stageName":"Prosposta/Negociação","responsibleName":"Caique","createdAt":1764262983},{"id":27818501,"name":"Marcilio Damasceno","price":28000,"stageName":"Qualificação","responsibleName":"Wilson","createdAt":1786991864},{"id":29965005,"name":"Beatriz","price":27000,"stageName":"Prosposta/Negociação","responsibleName":"Natalia Paulisteel","createdAt":1795455689},{"id":28613035,"name":"Wilmar De Polli","price":18600,"stageName":"Prosposta/Negociação","responsibleName":"Natalia Paulisteel","createdAt":1790173233},{"id":28471229,"name":"Fernando","price":12514,"stageName":"Qualificação","responsibleName":"Wilson","createdAt":1789466483},{"id":29803631,"name":"Leonardo Pereira Silva","price":10000,"stageName":"Prosposta/Negociação","responsibleName":"Natalia Paulisteel","createdAt":1794646761},{"id":28453699,"name":"Amauri Paulo Da Silva","price":2300,"stageName":"Qualificação","responsibleName":"Wilson","createdAt":1789376970},{"id":28755971,"name":"Lead #28755971","price":1500,"stageName":"Prosposta/Negociação","responsibleName":"Natalia Paulisteel","createdAt":1790942914},{"id":28300777,"name":"Murilo Hernandes","price":1077,"stageName":"Qualificação","responsibleName":"Wilson","createdAt":1788531842}]};
+
+const BRL = v => v >= 1e6
+  ? 'R$ ' + (v/1e6).toFixed(2).replace('.',',') + ' M'
+  : v >= 1e3
+    ? 'R$ ' + (v/1e3).toFixed(1).replace('.',',') + ' k'
+    : 'R$ ' + v.toLocaleString('pt-BR');
+
+const MONTHS_PT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} às ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function tsDate(ts) {
+  const d = new Date(ts * 1000);
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+function daysAgo(ts) {
+  return Math.floor((Date.now()/1000 - ts) / 86400);
+}
+
+// Header
+document.getElementById('kpiYear').textContent = DATA.year;
+document.getElementById('updatedAt').textContent = fmtDate(DATA.fetchedAt);
+document.getElementById('monthYear').textContent = DATA.year;
+document.getElementById('rankYear').textContent = DATA.year;
+
+// KPIs
+const { totalLeads, totalWon, totalLost, totalOpen, totalRevenue, convRate } = DATA.kpis;
+const kpiDefs = [
+  { label: 'Total de Leads', val: totalLeads.toLocaleString('pt-BR'), sub: `Ano ${DATA.year}`, cls: '' },
+  { label: 'Ganhos', val: totalWon.toLocaleString('pt-BR'), sub: `Taxa <b>${convRate}%</b>`, cls: 'green' },
+  { label: 'Perdidos', val: totalLost.toLocaleString('pt-BR'), sub: `${((totalLost/totalLeads)*100).toFixed(1)}% do total`, cls: 'red' },
+  { label: 'Em Aberto', val: totalOpen.toLocaleString('pt-BR'), sub: `${((totalOpen/totalLeads)*100).toFixed(1)}% do total`, cls: 'amber' },
+  { label: 'Receita Gerada', val: BRL(totalRevenue), sub: `Leads ganhos`, cls: 'green' },
+];
+document.getElementById('kpis').innerHTML = kpiDefs.map(k =>
+  `<div class="kpi ${k.cls}"><p class="kpi-label">${k.label}</p><span class="kpi-val">${k.val}</span><p class="kpi-sub">${k.sub}</p></div>`
+).join('');
+
+// BAR CHART
+let currentMetric = 'leads';
+const barHints = { leads: 'Leads criados por mês', won: 'Leads ganhos por mês', lost: 'Leads perdidos por mês', revenue: 'Receita gerada por mês (R$)' };
+
+function drawBar(metric) {
+  const el = document.getElementById('barChart');
+  el.innerHTML = '';
+  document.getElementById('barHint').textContent = barHints[metric];
+  const data = DATA.months;
+  const vals = data.map(d => metric === 'revenue' ? d.revenue : d[metric === 'won' ? 'won' : metric === 'lost' ? 'lost' : 'leads']);
+  const margin = { top: 20, right: 16, bottom: 32, left: 44 };
+  const W = el.offsetWidth || 400;
+  const H = 260;
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`)
+  const x = d3.scaleBand().domain(data.map(d => d.m)).range([0, w]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, d3.max(vals) * 1.15 || 1]).range([h, 0]);
+  const avgVal = d3.mean(vals);
+  // Grid
+  g.append('g').attr('class','gridl').call(d3.axisLeft(y).ticks(4).tickSize(-w).tickFormat(''))
+    .select('.domain').remove();
+  g.selectAll('.gridl line').style('stroke','rgba(255,255,255,.06)');
+  // Avg line
+  if (avgVal > 0) {
+    g.append('line').attr('x1',0).attr('x2',w).attr('y1',y(avgVal)).attr('y2',y(avgVal))
+      .style('stroke','rgba(147,197,253,.4)').style('stroke-dasharray','4 4');
+  }
+  // Bars
+  const color = metric === 'revenue' ? '#22c55e' : metric === 'won' ? '#3b82f6' : metric === 'lost' ? '#ef4444' : '#2563eb';
+  const bars = g.selectAll('rect').data(data).join('rect')
+    .attr('x', d => x(d.m)).attr('y', d => y(vals[data.indexOf(d)]))
+    .attr('width', x.bandwidth()).attr('height', d => h - y(vals[data.indexOf(d)]))
+    .attr('rx', 3).attr('fill', color).style('opacity', 0.85)
+    .style('filter', `drop-shadow(0 0 5px ${color}66)`);
+  // Axes
+  g.append('g').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).tickFormat(m => MONTHS_PT[m-1]))
+    .select('.domain').style('stroke','rgba(255,255,255,.1)');
+  g.selectAll('.tick text').style('fill','#7a8aaa').style('font-size','11px');
+  g.append('g').call(d3.axisLeft(y).ticks(4).tickFormat(v => metric==='revenue' ? BRL(v).replace('R$ ','') : v))
+    .select('.domain').remove();
+  g.selectAll('.tick line').style('stroke','none');
+  // Tooltip
+  const tip = document.getElementById('tip');
+  bars.on('mousemove', (ev, d) => {
+    const v = vals[data.indexOf(d)];
+    const label = metric==='revenue' ? BRL(v) : v.toLocaleString('pt-BR');
+    tip.innerHTML = `<b>${MONTHS_PT[d.m-1]} ${d.y}</b><span>${barHints[metric].split(' por')[0]}<i>${label}</i></span>`;
+    tip.style.opacity = 1;
+    tip.style.left = (ev.pageX + 12) + 'px';
+    tip.style.top = (ev.pageY - 40) + 'px';
+  }).on('mouseleave', () => { tip.style.opacity = 0; });
+}
+drawBar('leads');
+
+document.getElementById('metricSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-m]');
+  if (!btn) return;
+  document.querySelectorAll('#metricSeg button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  drawBar(btn.dataset.m);
+});
+
+// DONUT CHART
+(function() {
+  const stages = Object.entries(DATA.stageCount).sort((a,b)=>b[1]-a[1]);
+  const total = stages.reduce((s,[,v])=>s+v, 0);
+  const colors = ['#2563eb','#3b82f6','#60a5fa','#93c5fd','#bfdbfe'];
+  const el = document.getElementById('donutChart');
+  const W = Math.min(el.offsetWidth || 220, 220);
+  const H = 220;
+  const r = Math.min(W, H) / 2 - 8;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${W/2},${H/2})`);
+  const pie = d3.pie().sort(null).value(d=>d[1]);
+  const arc = d3.arc().innerRadius(r*.58).outerRadius(r);
+  const tip = document.getElementById('tip');
+  g.selectAll('path').data(pie(stages)).join('path')
+    .attr('d', arc).attr('fill', (d,i)=>colors[i%colors.length])
+    .style('opacity',0.9)
+    .on('mousemove',(ev,d)=>{
+      const pct = ((d.data[1]/total)*100).toFixed(1);
+      tip.innerHTML=`<b>${d.data[0]}</b><span>Leads<i>${d.data[1]} (${pct}%)</i></span>`;
+      tip.style.opacity=1;tip.style.left=(ev.pageX+12)+'px';tip.style.top=(ev.pageY-40)+'px';
+    }).on('mouseleave',()=>{tip.style.opacity=0;});
+  g.append('text').attr('text-anchor','middle').attr('dy','-4px')
+    .style('fill','#e8edf7').style('font-size','22px').style('font-weight','700').text(total.toLocaleString('pt-BR'));
+  g.append('text').attr('text-anchor','middle').attr('dy','16px')
+    .style('fill','#7a8aaa').style('font-size','11px').text('ativos');
+  const leg = document.getElementById('donutLegend');
+  leg.innerHTML = stages.map(([name,val],i)=>
+    `<li><i style="background:${colors[i%colors.length]}"></i>${name}<span>${val.toLocaleString('pt-BR')}</span></li>`
+  ).join('');
+})();
+
+// MONTH TABLE
+(function() {
+  const h = `<thead><tr><th>Mês</th><th class="num">Leads</th><th class="num">Ganhos</th><th class="num">Perdidos</th><th class="num">Em Aberto</th><th class="num">Taxa Conv.</th><th class="num">Receita</th></tr></thead>`;
+  const rows = DATA.months.map(d => {
+    const conv = d.leads > 0 ? (d.won/d.leads*100).toFixed(1) : '0.0';
+    const badge = parseFloat(conv) >= 3 ? 'b-green' : parseFloat(conv) >= 1 ? 'b-blue' : 'b-red';
+    return `<tr>
+      <td>${MONTHS_PT[d.m-1]} ${d.y}</td>
+      <td class="num">${d.leads.toLocaleString('pt-BR')}</td>
+      <td class="num">${d.won.toLocaleString('pt-BR')}</td>
+      <td class="num">${d.lost.toLocaleString('pt-BR')}</td>
+      <td class="num">${d.open.toLocaleString('pt-BR')}</td>
+      <td class="num"><span class="badge ${badge}">${conv}%</span></td>
+      <td class="num money">${d.revenue > 0 ? BRL(d.revenue) : '—'}</td>
+    </tr>`;
+  });
+  document.getElementById('monthTable').innerHTML = h + '<tbody>' + rows.join('') + '</tbody>';
+})();
+
+// VENDOR TABLE
+(function() {
+  const avgWon = DATA.kpis.totalWon / DATA.vendors.filter(v=>v.leads>0).length;
+  const h = `<thead><tr><th>#</th><th>Vendedor</th><th class="num">Leads</th><th class="num">Ganhos</th><th class="num">Perdidos</th><th class="num">Em Aberto</th><th class="num">Taxa Conv.</th><th class="num">Receita</th><th>Status</th></tr></thead>`;
+  const rows = DATA.vendors.map((v,i) => {
+    const conv = parseFloat(v.conv);
+    let badge = '', label = '';
+    if (i === 0 && v.won > 0) { badge='b-green'; label='🥇 Destaque'; }
+    else if (v.won === 0 && v.leads > 5) { badge='b-red'; label='🔴 Sem ganhos'; }
+    else if (conv < 1 && v.leads > 10) { badge='b-amber'; label='⚠️ Risco'; }
+    else if (v.open > v.leads * 0.5 && v.leads > 10) { badge='b-blue'; label='⚡ Cobrar'; }
+    const convBadge = conv >= 3 ? 'b-green' : conv >= 1 ? 'b-blue' : 'b-red';
+    return `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="font-weight:600">${v.name}</td>
+      <td class="num">${v.leads.toLocaleString('pt-BR')}</td>
+      <td class="num">${v.won.toLocaleString('pt-BR')}</td>
+      <td class="num">${v.lost.toLocaleString('pt-BR')}</td>
+      <td class="num">${v.open.toLocaleString('pt-BR')}</td>
+      <td class="num"><span class="badge ${convBadge}">${v.conv}%</span></td>
+      <td class="num money">${v.revenue > 0 ? BRL(v.revenue) : '—'}</td>
+      <td>${badge ? `<span class="badge ${badge}">${label}</span>` : ''}</td>
+    </tr>`;
+  });
+  document.getElementById('vendorTable').innerHTML = h + '<tbody>' + rows.join('') + '</tbody>';
+})();
+
+// OPEN TABLE
+(function() {
+  const h = `<thead><tr><th>Lead</th><th>Responsável</th><th>Etapa</th><th class="num">Valor</th><th class="num">Entrada</th><th class="num">Dias em aberto</th></tr></thead>`;
+  const rows = DATA.openWithBudget.map(l => {
+    const days = daysAgo(l.createdAt);
+    const urgency = days > 90 ? 'b-red' : days > 30 ? 'b-amber' : 'b-green';
+    return `<tr>
+      <td style="font-weight:600">${l.name}</td>
+      <td style="color:var(--muted)">${l.responsibleName}</td>
+      <td><span class="badge b-blue">${l.stageName}</span></td>
+      <td class="num money">${BRL(l.price)}</td>
+      <td class="num" style="color:var(--muted)">${tsDate(l.createdAt)}</td>
+      <td class="num"><span class="badge ${urgency}">${days}d</span></td>
+    </tr>`;
+  });
+  document.getElementById('openTable').innerHTML = h + '<tbody>' + rows.join('') + '</tbody>';
+})();
+
+// TABS
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('on');
+    if (btn.dataset.tab === 'overview') drawBar(currentMetric);
+  });
+});
+
+window.addEventListener('resize', () => { drawBar(currentMetric); });
+</script>
+</body>
+</html>
